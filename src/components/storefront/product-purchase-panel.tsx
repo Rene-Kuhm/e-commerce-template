@@ -38,6 +38,13 @@ export function ProductPurchasePanel({
       productId: product.id,
       variantId: selectedVariant.id,
       quantity,
+      productSnapshot: {
+        name: product.name,
+        slug: product.slug,
+        image: product.images[0] ?? "",
+        priceArs: product.price.amount,
+        variantLabel: selectedVariant.label,
+      },
     });
   };
 
