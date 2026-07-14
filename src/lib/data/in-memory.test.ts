@@ -147,7 +147,7 @@ describe("inMemoryAdapter.carts", () => {
     expect(reloaded?.lines[0]?.quantity).toBe(2);
   });
 
-  it("merges quantities when adding the same variant twice", async () => {
+  it("merges quantities when adding the same product variant twice", async () => {
     const cart = await inMemoryAdapter.carts.create("ARS");
     await inMemoryAdapter.carts.addLine(cart.id, {
       productId: "prod-1",
@@ -163,6 +163,43 @@ describe("inMemoryAdapter.carts", () => {
     expect(updated.lines[0]?.quantity).toBe(3);
   });
 
+  it("keeps reused variant IDs independent between products", async () => {
+    const cart = await inMemoryAdapter.carts.create("ARS");
+    await inMemoryAdapter.carts.addLine(cart.id, {
+      productId: "prod-6",
+      variantId: "negro",
+      quantity: 1,
+    });
+    const added = await inMemoryAdapter.carts.addLine(cart.id, {
+      productId: "prod-7",
+      variantId: "negro",
+      quantity: 2,
+    });
+
+    expect(added.lines).toEqual([
+      expect.objectContaining({ productId: "prod-6", quantity: 1 }),
+      expect.objectContaining({ productId: "prod-7", quantity: 2 }),
+    ]);
+
+    const updated = await inMemoryAdapter.carts.updateLine(
+      cart.id,
+      { productId: "prod-6", variantId: "negro" },
+      3
+    );
+    expect(updated.lines).toEqual([
+      expect.objectContaining({ productId: "prod-6", quantity: 3 }),
+      expect.objectContaining({ productId: "prod-7", quantity: 2 }),
+    ]);
+
+    const remaining = await inMemoryAdapter.carts.removeLine(cart.id, {
+      productId: "prod-7",
+      variantId: "negro",
+    });
+    expect(remaining.lines).toEqual([
+      expect.objectContaining({ productId: "prod-6", quantity: 3 }),
+    ]);
+  });
+
   it("updates and removes lines", async () => {
     const cart = await inMemoryAdapter.carts.create("ARS");
     await inMemoryAdapter.carts.addLine(cart.id, {
@@ -170,10 +207,11 @@ describe("inMemoryAdapter.carts", () => {
       variantId: "m",
       quantity: 1,
     });
-    const updated = await inMemoryAdapter.carts.updateLine(cart.id, "m", 5);
+    const key = { productId: "prod-1", variantId: "m" };
+    const updated = await inMemoryAdapter.carts.updateLine(cart.id, key, 5);
     expect(updated.lines[0]?.quantity).toBe(5);
 
-    const cleared = await inMemoryAdapter.carts.removeLine(cart.id, "m");
+    const cleared = await inMemoryAdapter.carts.removeLine(cart.id, key);
     expect(cleared.lines).toHaveLength(0);
   });
 });

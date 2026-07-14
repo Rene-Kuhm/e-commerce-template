@@ -18,6 +18,7 @@ import type {
   ProductCategory,
   User,
 } from "@/types";
+import { isSameCartLine } from "@/lib/cart/identity";
 import { seedCategories, seedProducts, seedUsers } from "./seed";
 import {
   OrderValidationError,
@@ -178,7 +179,7 @@ const cartAdapter: CartAdapter = {
   async addLine(cartId, line) {
     const cart = carts.get(cartId);
     if (!cart) throw new Error(`Cart ${cartId} not found`);
-    const existing = cart.lines.find((l) => l.variantId === line.variantId);
+    const existing = cart.lines.find((item) => isSameCartLine(item, line));
     if (existing) {
       existing.quantity += line.quantity;
     } else {
@@ -186,21 +187,21 @@ const cartAdapter: CartAdapter = {
     }
     return recomputeTotals(cart);
   },
-  async updateLine(cartId, variantId, quantity) {
+  async updateLine(cartId, key, quantity) {
     const cart = carts.get(cartId);
     if (!cart) throw new Error(`Cart ${cartId} not found`);
     if (quantity <= 0) {
-      cart.lines = cart.lines.filter((l) => l.variantId !== variantId);
+      cart.lines = cart.lines.filter((line) => !isSameCartLine(line, key));
     } else {
-      const line = cart.lines.find((l) => l.variantId === variantId);
+      const line = cart.lines.find((item) => isSameCartLine(item, key));
       if (line) line.quantity = quantity;
     }
     return recomputeTotals(cart);
   },
-  async removeLine(cartId, variantId) {
+  async removeLine(cartId, key) {
     const cart = carts.get(cartId);
     if (!cart) throw new Error(`Cart ${cartId} not found`);
-    cart.lines = cart.lines.filter((l) => l.variantId !== variantId);
+    cart.lines = cart.lines.filter((line) => !isSameCartLine(line, key));
     return recomputeTotals(cart);
   },
   async clear(cartId) {

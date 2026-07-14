@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import type { Cart, CartLine } from "@/types";
+import { isSameCartLine } from "@/lib/cart/identity";
+import type { Cart, CartLine, CartLineKey } from "@/types";
 
 const STORAGE_KEY = "cart-v1";
 
@@ -11,8 +12,8 @@ interface CartContextValue {
   subtotalArs: number;
   isReady: boolean;
   addLine: (line: CartLine) => void;
-  updateLine: (variantId: string, quantity: number) => void;
-  removeLine: (variantId: string) => void;
+  updateLine: (key: CartLineKey, quantity: number) => void;
+  removeLine: (key: CartLineKey) => void;
   clear: () => void;
 }
 
@@ -91,14 +92,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       addLine: (line) => {
         setCart((prev) => {
           if (!prev) return prev;
-          const existing = prev.lines.find((l) => l.variantId === line.variantId);
+          const existing = prev.lines.find((item) => isSameCartLine(item, line));
           if (existing) {
             return {
               ...prev,
-              lines: prev.lines.map((l) =>
-                l.variantId === line.variantId
-                  ? { ...l, quantity: l.quantity + line.quantity }
-                  : l
+              lines: prev.lines.map((item) =>
+                isSameCartLine(item, line)
+                  ? { ...item, quantity: item.quantity + line.quantity }
+                  : item
               ),
               updatedAt: new Date().toISOString(),
             };
@@ -110,31 +111,31 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           };
         });
       },
-      updateLine: (variantId, quantity) => {
+      updateLine: (key, quantity) => {
         setCart((prev) => {
           if (!prev) return prev;
           if (quantity <= 0) {
             return {
               ...prev,
-              lines: prev.lines.filter((l) => l.variantId !== variantId),
+              lines: prev.lines.filter((item) => !isSameCartLine(item, key)),
               updatedAt: new Date().toISOString(),
             };
           }
           return {
             ...prev,
-            lines: prev.lines.map((l) =>
-              l.variantId === variantId ? { ...l, quantity } : l
+            lines: prev.lines.map((item) =>
+              isSameCartLine(item, key) ? { ...item, quantity } : item
             ),
             updatedAt: new Date().toISOString(),
           };
         });
       },
-      removeLine: (variantId) => {
+      removeLine: (key) => {
         setCart((prev) => {
           if (!prev) return prev;
           return {
             ...prev,
-            lines: prev.lines.filter((l) => l.variantId !== variantId),
+            lines: prev.lines.filter((item) => !isSameCartLine(item, key)),
             updatedAt: new Date().toISOString(),
           };
         });

@@ -13,6 +13,7 @@
 import type {
   Cart,
   CartLine,
+  CartLineKey,
   Category,
   ListProductsOptions,
   Order,
@@ -44,10 +45,10 @@ export interface CartAdapter {
   addLine(cartId: string, line: CartLine): Promise<Cart>;
   updateLine(
     cartId: string,
-    variantId: string,
+    key: CartLineKey,
     quantity: number
   ): Promise<Cart>;
-  removeLine(cartId: string, variantId: string): Promise<Cart>;
+  removeLine(cartId: string, key: CartLineKey): Promise<Cart>;
   clear(cartId: string): Promise<Cart>;
 }
 

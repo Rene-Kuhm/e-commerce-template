@@ -5,6 +5,7 @@ import * as React from "react";
 import { useCart } from "./cart-provider";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { cartLineRenderKey } from "@/lib/cart/identity";
 import { formatPriceInActive } from "@/lib/currency";
 import type { Currency, Locale } from "@/types";
 
@@ -78,7 +79,7 @@ export function CartView({ locale, currency, labels }: CartViewProps) {
             const name = line.productSnapshot?.name[locale] ?? "";
             return (
               <li
-                key={line.variantId}
+                key={cartLineRenderKey(line)}
                 className="flex gap-4 p-4"
               >
                 <div
@@ -112,7 +113,7 @@ export function CartView({ locale, currency, labels }: CartViewProps) {
                         type="button"
                         aria-label="-"
                         onClick={() =>
-                          updateLine(line.variantId, line.quantity - 1)
+                          updateLine(line, line.quantity - 1)
                         }
                         className="h-8 w-8 hover:bg-[color:var(--color-muted)]"
                       >
@@ -125,7 +126,7 @@ export function CartView({ locale, currency, labels }: CartViewProps) {
                         type="button"
                         aria-label="+"
                         onClick={() =>
-                          updateLine(line.variantId, line.quantity + 1)
+                          updateLine(line, line.quantity + 1)
                         }
                         className="h-8 w-8 hover:bg-[color:var(--color-muted)]"
                       >
@@ -134,7 +135,7 @@ export function CartView({ locale, currency, labels }: CartViewProps) {
                     </div>
                     <button
                       type="button"
-                      onClick={() => removeLine(line.variantId)}
+                      onClick={() => removeLine(line)}
                       className="text-xs text-[color:var(--color-muted-foreground)] underline-offset-2 hover:underline"
                     >
                       {labels.remove}

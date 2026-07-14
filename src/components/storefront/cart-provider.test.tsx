@@ -52,6 +52,51 @@ describe("CartProvider", () => {
     expect(result.current.cart?.lines).toHaveLength(1);
   });
 
+  it("keeps product-local variants independent after hydration", async () => {
+    window.localStorage.setItem(
+      "cart-v1",
+      JSON.stringify({
+        id: "persisted-cart",
+        currency: "ARS",
+        updatedAt: "2026-07-14T00:00:00.000Z",
+        lines: [{ productId: "prod-6", variantId: "negro", quantity: 1 }],
+      })
+    );
+    const { result } = renderHook(() => useCart(), { wrapper });
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 0));
+    });
+
+    act(() => {
+      result.current.addLine({
+        productId: "prod-7",
+        variantId: "negro",
+        quantity: 1,
+      });
+    });
+    expect(result.current.cart?.lines).toHaveLength(2);
+
+    act(() => {
+      result.current.updateLine(
+        { productId: "prod-6", variantId: "negro" },
+        3
+      );
+    });
+    expect(result.current.cart?.lines).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ productId: "prod-6", quantity: 3 }),
+        expect.objectContaining({ productId: "prod-7", quantity: 1 }),
+      ])
+    );
+
+    act(() => {
+      result.current.removeLine({ productId: "prod-7", variantId: "negro" });
+    });
+    expect(result.current.cart?.lines).toEqual([
+      expect.objectContaining({ productId: "prod-6", quantity: 3 }),
+    ]);
+  });
+
   it("updates a line quantity and removes it when zero", async () => {
     const { result } = renderHook(() => useCart(), { wrapper });
     await act(async () => {
@@ -61,11 +106,11 @@ describe("CartProvider", () => {
       result.current.addLine({ productId: "p1", variantId: "v1", quantity: 1 });
     });
     act(() => {
-      result.current.updateLine("v1", 5);
+      result.current.updateLine({ productId: "p1", variantId: "v1" }, 5);
     });
     expect(result.current.cart?.lines[0]?.quantity).toBe(5);
     act(() => {
-      result.current.updateLine("v1", 0);
+      result.current.updateLine({ productId: "p1", variantId: "v1" }, 0);
     });
     expect(result.current.cart?.lines).toHaveLength(0);
   });

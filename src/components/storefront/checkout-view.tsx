@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useCart } from "./cart-provider";
 import { placeOrder } from "@/app/actions/orders";
+import { cartLineRenderKey } from "@/lib/cart/identity";
 import { formatPriceInActive } from "@/lib/currency";
 import type { Currency, Locale, OrderAddress } from "@/types";
 import type { PaymentMethod } from "@/lib/payments/types";
@@ -432,7 +433,7 @@ export function CheckoutView({ locale, currency, labels }: CheckoutViewProps) {
             const price = line.productSnapshot?.priceArs ?? 0;
             return (
               <li
-                key={line.variantId}
+                key={cartLineRenderKey(line)}
                 className="flex items-center gap-3 py-2"
               >
                 <div

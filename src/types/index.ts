@@ -70,9 +70,12 @@ export interface Category {
   image: string;
 }
 
-export interface CartLine {
+export interface CartLineKey {
   productId: string;
   variantId: string;
+}
+
+export interface CartLine extends CartLineKey {
   quantity: number;
   /**
    * Snapshot of the product at the time of add-to-cart. The cart page can
