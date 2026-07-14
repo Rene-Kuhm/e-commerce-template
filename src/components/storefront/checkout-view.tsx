@@ -80,7 +80,7 @@ export function CheckoutView({ locale, currency, labels }: CheckoutViewProps) {
       return acc + price * l.quantity;
     }, 0) ?? 0;
   const shippingArs =
-    subtotalArs > FREE_SHIPPING_THRESHOLD_ARS ? 0 : FLAT_SHIPPING_ARS;
+    subtotalArs >= FREE_SHIPPING_THRESHOLD_ARS ? 0 : FLAT_SHIPPING_ARS;
   const taxArs = Math.round(subtotalArs * TAX_RATE);
   const totalArs = subtotalArs + shippingArs + taxArs;
 
@@ -166,6 +166,8 @@ export function CheckoutView({ locale, currency, labels }: CheckoutViewProps) {
               <Field label={labels.name}>
                 <Input
                   required
+                  name="shipping-full-name"
+                  autoComplete="shipping name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                 />
@@ -174,6 +176,8 @@ export function CheckoutView({ locale, currency, labels }: CheckoutViewProps) {
                 <Input
                   type="email"
                   required
+                  name="shipping-email"
+                  autoComplete="shipping email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />
@@ -181,6 +185,8 @@ export function CheckoutView({ locale, currency, labels }: CheckoutViewProps) {
               <Field label={labels.street} className="sm:col-span-2">
                 <Input
                   required
+                  name="shipping-street"
+                  autoComplete="shipping address-line1"
                   value={shipping.street}
                   onChange={(e) =>
                     setShipping((s) => ({ ...s, street: e.target.value }))
@@ -190,6 +196,8 @@ export function CheckoutView({ locale, currency, labels }: CheckoutViewProps) {
               <Field label={labels.city}>
                 <Input
                   required
+                  name="shipping-city"
+                  autoComplete="shipping address-level2"
                   value={shipping.city}
                   onChange={(e) =>
                     setShipping((s) => ({ ...s, city: e.target.value }))
@@ -199,6 +207,8 @@ export function CheckoutView({ locale, currency, labels }: CheckoutViewProps) {
               <Field label={labels.state}>
                 <Input
                   required
+                  name="shipping-state"
+                  autoComplete="shipping address-level1"
                   value={shipping.state}
                   onChange={(e) =>
                     setShipping((s) => ({ ...s, state: e.target.value }))
@@ -208,6 +218,8 @@ export function CheckoutView({ locale, currency, labels }: CheckoutViewProps) {
               <Field label={labels.postalCode}>
                 <Input
                   required
+                  name="shipping-postal-code"
+                  autoComplete="shipping postal-code"
                   value={shipping.postalCode}
                   onChange={(e) =>
                     setShipping((s) => ({ ...s, postalCode: e.target.value }))
@@ -217,6 +229,8 @@ export function CheckoutView({ locale, currency, labels }: CheckoutViewProps) {
               <Field label={labels.country}>
                 <Input
                   required
+                  name="shipping-country"
+                  autoComplete="shipping country-name"
                   value={shipping.country}
                   onChange={(e) =>
                     setShipping((s) => ({ ...s, country: e.target.value }))
@@ -226,6 +240,8 @@ export function CheckoutView({ locale, currency, labels }: CheckoutViewProps) {
               <Field label={labels.phone} className="sm:col-span-2">
                 <Input
                   type="tel"
+                  name="shipping-phone"
+                  autoComplete="shipping tel"
                   value={shipping.phone ?? ""}
                   onChange={(e) =>
                     setShipping((s) => ({ ...s, phone: e.target.value }))
@@ -246,7 +262,13 @@ export function CheckoutView({ locale, currency, labels }: CheckoutViewProps) {
         )}
 
         {step === 2 && (
-          <div className="flex flex-col gap-4">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              setStep(3);
+            }}
+            className="flex flex-col gap-4"
+          >
             <h2 className="text-lg font-semibold">{labels.step2}</h2>
             <p className="rounded-[var(--radius-lg)] border p-4 text-sm text-[color:var(--color-muted-foreground)]">
               Estandar — 3 a 5 dias habiles
@@ -261,8 +283,22 @@ export function CheckoutView({ locale, currency, labels }: CheckoutViewProps) {
             </label>
             {!sameAsShipping && (
               <div className="grid gap-3 sm:grid-cols-2">
+                <Field label={labels.fullName} className="sm:col-span-2">
+                  <Input
+                    required
+                    name="billing-full-name"
+                    autoComplete="billing name"
+                    value={billing.fullName}
+                    onChange={(e) =>
+                      setBilling((b) => ({ ...b, fullName: e.target.value }))
+                    }
+                  />
+                </Field>
                 <Field label={labels.street} className="sm:col-span-2">
                   <Input
+                    required
+                    name="billing-street"
+                    autoComplete="billing address-line1"
                     value={billing.street}
                     onChange={(e) =>
                       setBilling((b) => ({ ...b, street: e.target.value }))
@@ -271,17 +307,45 @@ export function CheckoutView({ locale, currency, labels }: CheckoutViewProps) {
                 </Field>
                 <Field label={labels.city}>
                   <Input
+                    required
+                    name="billing-city"
+                    autoComplete="billing address-level2"
                     value={billing.city}
                     onChange={(e) =>
                       setBilling((b) => ({ ...b, city: e.target.value }))
                     }
                   />
                 </Field>
+                <Field label={labels.state}>
+                  <Input
+                    required
+                    name="billing-state"
+                    autoComplete="billing address-level1"
+                    value={billing.state}
+                    onChange={(e) =>
+                      setBilling((b) => ({ ...b, state: e.target.value }))
+                    }
+                  />
+                </Field>
                 <Field label={labels.postalCode}>
                   <Input
+                    required
+                    name="billing-postal-code"
+                    autoComplete="billing postal-code"
                     value={billing.postalCode}
                     onChange={(e) =>
                       setBilling((b) => ({ ...b, postalCode: e.target.value }))
+                    }
+                  />
+                </Field>
+                <Field label={labels.country}>
+                  <Input
+                    required
+                    name="billing-country"
+                    autoComplete="billing country-name"
+                    value={billing.country}
+                    onChange={(e) =>
+                      setBilling((b) => ({ ...b, country: e.target.value }))
                     }
                   />
                 </Field>
@@ -295,9 +359,9 @@ export function CheckoutView({ locale, currency, labels }: CheckoutViewProps) {
               >
                 ← {labels.back}
               </button>
-              <Button onClick={() => setStep(3)}>{labels.next}</Button>
+              <Button type="submit">{labels.next}</Button>
             </div>
-          </div>
+          </form>
         )}
 
         {step === 3 && (
