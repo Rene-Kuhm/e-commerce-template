@@ -6,6 +6,7 @@ import { getTranslations } from "@/lib/i18n/get-translations";
 import { Header } from "@/components/storefront/header";
 import { Footer } from "@/components/storefront/footer";
 import { CartProvider } from "@/components/storefront/cart-provider";
+import { AiAssistantLoader } from "@/components/storefront/ai-assistant-loader";
 import type { Locale } from "@/types";
 
 export const dynamicParams = false;
@@ -52,6 +53,7 @@ export default async function LocaleLayout({
         <Header locale={locale} />
         <div className="flex-1">{children}</div>
         <Footer locale={locale} />
+        <AiAssistantLoader locale={locale} />
       </CartProvider>
     </div>
   );

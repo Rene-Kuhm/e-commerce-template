@@ -48,7 +48,10 @@ export default async function ProductPage({
         <div className="flex flex-col gap-3">
           <div
             className="aspect-[4/5] overflow-hidden rounded-[var(--radius-lg)] bg-[color:var(--color-muted)] bg-cover bg-center"
-            style={{ backgroundImage: `url(${product.images[0]})` }}
+            style={{
+              backgroundImage: `url(${product.images[0]})`,
+              viewTransitionName: `product-${product.slug}`,
+            }}
             role="img"
             aria-label={product.name[locale]}
           />
