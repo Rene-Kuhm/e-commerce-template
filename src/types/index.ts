@@ -74,6 +74,18 @@ export interface CartLine {
   productId: string;
   variantId: string;
   quantity: number;
+  /**
+   * Snapshot of the product at the time of add-to-cart. The cart page can
+   * render product details without an extra server round-trip. The actual
+   * price is re-validated server-side at checkout.
+   */
+  productSnapshot?: {
+    name: Record<Locale, string>;
+    slug: string;
+    image: string;
+    priceArs: number;
+    variantLabel: string;
+  };
 }
 
 export interface Cart {
