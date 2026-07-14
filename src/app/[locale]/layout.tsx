@@ -3,6 +3,9 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { isLocale, locales } from "@/lib/i18n/config";
 import { getTranslations } from "@/lib/i18n/get-translations";
+import { Header } from "@/components/storefront/header";
+import { Footer } from "@/components/storefront/footer";
+import { CartProvider } from "@/components/storefront/cart-provider";
 import type { Locale } from "@/types";
 
 export const dynamicParams = false;
@@ -20,7 +23,10 @@ export async function generateMetadata({
   if (!isLocale(raw)) return {};
   const t = await getTranslations(raw);
   return {
-    title: { default: t("common.siteName"), template: `%s · ${t("common.siteName")}` },
+    title: {
+      default: t("common.siteName"),
+      template: `%s · ${t("common.siteName")}`,
+    },
     alternates: {
       languages: {
         "es-AR": "/es-AR",
@@ -41,8 +47,12 @@ export default async function LocaleLayout({
   if (!isLocale(raw)) notFound();
   const locale: Locale = raw;
   return (
-    <div lang={locale} dir="ltr">
-      {children}
+    <div lang={locale} dir="ltr" className="flex min-h-screen flex-col">
+      <CartProvider>
+        <Header locale={locale} />
+        <div className="flex-1">{children}</div>
+        <Footer locale={locale} />
+      </CartProvider>
     </div>
   );
 }
