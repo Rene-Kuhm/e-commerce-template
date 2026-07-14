@@ -1,5 +1,6 @@
-import type { Metadata } from "next";
 import "./globals.css";
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
   metadataBase: new URL(
@@ -11,28 +12,23 @@ export const metadata: Metadata = {
   },
   description:
     "Modern, trend-aligned e-commerce storefront template. Bilingual (es-AR / en-US). LatAm-aware.",
-  applicationName: "E-commerce Template",
-  authors: [{ name: "Template Authors" }],
-  keywords: ["ecommerce", "template", "next.js", "starter", "b2c"],
   openGraph: {
     type: "website",
     siteName: "E-commerce Template",
     locale: "es_AR",
     alternateLocale: ["en_US"],
   },
-  robots: {
-    index: true,
-    follow: true,
-  },
+  robots: { index: true, follow: true },
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+/**
+ * Root layout. The actual UI lives under `[locale]/layout.tsx`. This file
+ * exists so Next.js can ship the global stylesheet and the fallback
+ * not-found state for non-localized routes.
+ */
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="es-AR">
+    <html lang="es-AR" suppressHydrationWarning>
       <body>{children}</body>
     </html>
   );
