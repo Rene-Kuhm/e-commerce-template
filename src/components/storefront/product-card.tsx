@@ -26,7 +26,10 @@ export async function ProductCard({
       <div className="relative aspect-[4/5] overflow-hidden rounded-[var(--radius)] bg-[color:var(--color-muted)]">
         <div
           className="absolute inset-0 bg-cover bg-center transition-transform duration-[var(--duration-slow)] ease-[var(--ease-out-soft)] group-hover:scale-105"
-          style={{ backgroundImage: `url(${product.images[0]})` }}
+          style={{
+            backgroundImage: `url(${product.images[0]})`,
+            viewTransitionName: `product-${product.slug}`,
+          }}
           role="img"
           aria-label={product.name[locale]}
         />
