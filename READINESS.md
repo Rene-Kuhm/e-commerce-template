@@ -5,7 +5,7 @@
 
 | Item | Status | Evidence |
 |---|---|---|
-| Repo scaffold (chore/scaffold) | planned | — |
+| Repo scaffold (chore/scaffold) | implemented | `pnpm test:all` green: typecheck, lint, 4/4 unit tests, build (Next.js 15.5) |
 | Data adapter (in-memory) | planned | — |
 | Design system (tokens + primitives) | planned | — |
 | Home page | planned | — |
