@@ -9,18 +9,18 @@
  * Replace with a live rate provider in production.
  */
 
-import { cookies } from "next/headers";
-import type { Currency, Money } from "@/types";
+import type { Currency as CurrencyType, Money } from "@/types";
 
 export const COOKIE_NAME = "currency";
 
-const FX_FROM_ARS: Record<Currency, number> = {
+const FX_FROM_ARS: Record<CurrencyType, number> = {
   ARS: 1,
   USD: 1 / 1200, // demo snapshot
 };
 
-export const SUPPORTED_CURRENCIES: readonly Currency[] = ["ARS", "USD"];
-export const DEFAULT_CURRENCY: Currency = "ARS";
+export const SUPPORTED_CURRENCIES: readonly CurrencyType[] = ["ARS", "USD"];
+export const DEFAULT_CURRENCY: CurrencyType = "ARS";
+export type Currency = CurrencyType;
 
 export function isCurrency(value: string): value is Currency {
   return (SUPPORTED_CURRENCIES as readonly string[]).includes(value);
@@ -39,7 +39,7 @@ export function convert(money: Money, target: Currency): Money {
 
 const formatters: Map<string, Intl.NumberFormat> = new Map();
 
-function getFormatter(currency: Currency, locale: string): Intl.NumberFormat {
+function getFormatter(currency: CurrencyType, locale: string): Intl.NumberFormat {
   const key = `${locale}__${currency}`;
   let formatter = formatters.get(key);
   if (!formatter) {
@@ -63,12 +63,6 @@ export function formatConverted(
   locale: string
 ): string {
   return formatMoney(convert(money, target), locale);
-}
-
-export async function getActiveCurrency(): Promise<Currency> {
-  const store = await cookies();
-  const value = store.get(COOKIE_NAME)?.value;
-  return value && isCurrency(value) ? value : DEFAULT_CURRENCY;
 }
 
 export function formatPriceInActive(
