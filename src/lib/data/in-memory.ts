@@ -19,12 +19,13 @@ import type {
   User,
 } from "@/types";
 import { seedCategories, seedProducts, seedUsers } from "./seed";
-import type {
-  CartAdapter,
-  DataAdapter,
-  OrderAdapter,
-  ProductAdapter,
-  UserAdapter,
+import {
+  OrderValidationError,
+  type CartAdapter,
+  type DataAdapter,
+  type OrderAdapter,
+  type ProductAdapter,
+  type UserAdapter,
 } from "./types";
 
 const categories = new Map(seedCategories.map((c) => [c.slug, c]));
@@ -36,6 +37,14 @@ const users = new Map<string, User>(seedUsers.map((u) => [u.id, u]));
 const usersByEmail = new Map<string, string>(
   seedUsers.map((u) => [u.email, u.id])
 );
+
+export function shippingForSubtotal(subtotal: number): number {
+  return subtotal >= 50_000 ? 0 : 3_500;
+}
+
+function invalidOrder(message: string): never {
+  throw new OrderValidationError(message);
+}
 
 function paginate<T>(
   items: T[],
@@ -210,25 +219,56 @@ const orderAdapter: OrderAdapter = {
     return orders.get(orderId) ?? null;
   },
   async create({ userId, cart, shippingAddress, billingAddress }) {
-    const subtotal = cart.lines.reduce((acc, l) => {
-      const product = Array.from(productsById.values()).find((p) =>
-        p.variants.some((v) => v.id === l.variantId)
-      );
-      const price = product?.price.amount ?? 0;
-      return acc + price * l.quantity;
-    }, 0);
-    const shipping = subtotal > 50000 ? 0 : 3500;
+    if (cart.lines.length === 0) invalidOrder("Cart is empty");
+    const seenLines = new Set<string>();
+    const pricedLines = cart.lines.map((line) => {
+      const lineKey = `${line.productId}\0${line.variantId}`;
+      if (seenLines.has(lineKey)) invalidOrder("Duplicate cart line");
+      seenLines.add(lineKey);
+      const product = productsById.get(line.productId);
+      if (!product) invalidOrder("Unknown product");
+      const variant = product.variants.find((item) => item.id === line.variantId);
+      if (!variant) invalidOrder("Unknown variant");
+      if (!Number.isInteger(line.quantity) || line.quantity <= 0) {
+        invalidOrder("Invalid quantity");
+      }
+      if (line.quantity > variant.stock) invalidOrder("Insufficient stock");
+      const price = variant.priceOverride ?? product.price;
+      if (price.currency !== "ARS") invalidOrder("Unsupported catalog currency");
+      const unitPrice = price.amount;
+      return {
+        line: {
+          productId: product.id,
+          variantId: variant.id,
+          quantity: line.quantity,
+          productSnapshot: {
+            name: { ...product.name },
+            slug: product.slug,
+            image: product.images[0] ?? "",
+            priceArs: unitPrice,
+            variantLabel: variant.label,
+          },
+        },
+        unitPrice,
+      };
+    });
+    const subtotal = pricedLines.reduce(
+      (acc, item) => acc + item.unitPrice * item.line.quantity,
+      0
+    );
+    const shipping = shippingForSubtotal(subtotal);
     const tax = Math.round(subtotal * 0.21);
     const total = subtotal + shipping + tax;
+    const settlementCurrency = "ARS";
     const order: Order = {
       id: `order-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       status: "pending",
-      lines: cart.lines,
+      lines: pricedLines.map((item) => item.line),
       totals: {
-        subtotal: { amount: subtotal, currency: cart.currency },
-        shipping: { amount: shipping, currency: cart.currency },
-        tax: { amount: tax, currency: cart.currency },
-        total: { amount: total, currency: cart.currency },
+        subtotal: { amount: subtotal, currency: settlementCurrency },
+        shipping: { amount: shipping, currency: settlementCurrency },
+        tax: { amount: tax, currency: settlementCurrency },
+        total: { amount: total, currency: settlementCurrency },
       },
       shippingAddress,
       billingAddress,

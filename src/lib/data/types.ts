@@ -21,6 +21,13 @@ import type {
   User,
 } from "@/types";
 
+export class OrderValidationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "OrderValidationError";
+  }
+}
+
 export interface ProductAdapter {
   list(options?: ListProductsOptions): Promise<PaginatedResult<Product>>;
   getBySlug(slug: string): Promise<Product | null>;

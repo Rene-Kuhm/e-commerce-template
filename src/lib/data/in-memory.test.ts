@@ -1,5 +1,36 @@
 import { describe, expect, it } from "vitest";
-import { inMemoryAdapter } from "./in-memory";
+import type { CartLine } from "@/types";
+import { data } from "./index";
+import { inMemoryAdapter, shippingForSubtotal } from "./in-memory";
+import { OrderValidationError } from "./types";
+
+const testAddress = {
+  fullName: "Test Buyer",
+  street: "Calle 1",
+  city: "CABA",
+  state: "CABA",
+  postalCode: "C1000",
+  country: "Argentina",
+};
+
+const line = (quantity = 1): CartLine => ({
+  productId: "prod-1",
+  variantId: "m",
+  quantity,
+});
+
+function createOrder(lines: CartLine[], currency: "ARS" | "USD" = "ARS") {
+  return data.orders.create({
+    cart: {
+      id: "cart-adapter-test",
+      lines,
+      currency,
+      updatedAt: "2026-07-14T00:00:00.000Z",
+    },
+    shippingAddress: testAddress,
+    billingAddress: testAddress,
+  });
+}
 
 describe("inMemoryAdapter.products", () => {
   it("lists products with default pagination", async () => {
@@ -148,6 +179,46 @@ describe("inMemoryAdapter.carts", () => {
 });
 
 describe("inMemoryAdapter.orders", () => {
+  it("rejects an empty cart", async () => {
+    const cart = await inMemoryAdapter.carts.create("ARS");
+    const address = {
+      fullName: "Test Buyer",
+      street: "Calle 1",
+      city: "CABA",
+      state: "CABA",
+      postalCode: "C1000",
+      country: "Argentina",
+    };
+
+    await expect(
+      inMemoryAdapter.orders.create({
+        cart,
+        shippingAddress: address,
+        billingAddress: address,
+      })
+    ).rejects.toBeInstanceOf(OrderValidationError);
+  });
+
+  it.each<[string, CartLine[], string]>([
+    ["duplicate lines", [line(), line()], "Duplicate cart line"],
+    ["zero quantity", [line(0)], "Invalid quantity"],
+    ["fractional quantity", [line(1.5)], "Invalid quantity"],
+    ["quantity above stock", [line(9)], "Insufficient stock"],
+  ])("rejects %s through the data adapter", async (_case, lines, message) => {
+    await expect(createOrder(lines)).rejects.toMatchObject({
+      name: "OrderValidationError",
+      message,
+    });
+  });
+
+  it.each([
+    [49_999, 3_500],
+    [50_000, 0],
+    [50_001, 0],
+  ])("charges shipping for an ARS %s subtotal", (subtotal, expected) => {
+    expect(shippingForSubtotal(subtotal)).toBe(expected);
+  });
+
   it("creates an order with computed totals", async () => {
     const cart = await inMemoryAdapter.carts.create("ARS");
     await inMemoryAdapter.carts.addLine(cart.id, {
@@ -181,5 +252,49 @@ describe("inMemoryAdapter.orders", () => {
         order.totals.shipping.amount +
         order.totals.tax.amount
     );
+  });
+
+  it("rebuilds a hostile USD line from its ARS catalog price override", async () => {
+    const product = await data.products.getById("prod-7");
+    if (!product) throw new Error("Missing product fixture");
+    const variant = product.variants.find((item) => item.id === "negro");
+    if (!variant) throw new Error("Missing variant fixture");
+    const previousOverride = variant.priceOverride;
+    variant.priceOverride = { amount: 12_345, currency: "ARS" };
+
+    try {
+      const order = await createOrder(
+        [
+          {
+            productId: product.id,
+            variantId: variant.id,
+            quantity: 1,
+            productSnapshot: {
+              name: { "es-AR": "Hostile", "en-US": "Hostile" },
+              slug: "hostile",
+              image: "/hostile.jpg",
+              priceArs: 1,
+              variantLabel: "Hostile",
+            },
+          },
+        ],
+        "USD"
+      );
+
+      expect(order.totals.subtotal.amount).toBe(12_345);
+      expect(
+        Object.values(order.totals).every(({ currency }) => currency === "ARS")
+      ).toBe(true);
+      expect(order.lines[0]?.productSnapshot).toEqual({
+        name: product.name,
+        slug: product.slug,
+        image: product.images[0] ?? "",
+        priceArs: 12_345,
+        variantLabel: variant.label,
+      });
+    } finally {
+      if (previousOverride) variant.priceOverride = previousOverride;
+      else delete variant.priceOverride;
+    }
   });
 });
