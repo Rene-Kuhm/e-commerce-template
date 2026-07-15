@@ -23,6 +23,16 @@ export async function Header({
 
   return (
     <header className="sticky top-0 z-30 border-b bg-[color:var(--color-background)]/80 backdrop-blur">
+      {/* Promo bar — thin announcement strip above the main nav */}
+      <div
+        role="region"
+        aria-label="Anuncio"
+        className="bg-[color:var(--color-primary)] text-[color:var(--color-primary-foreground)]"
+      >
+        <div className="mx-auto max-w-6xl px-6 py-1.5 text-center text-xs font-medium sm:text-sm">
+          {t("header.promoBar")}
+        </div>
+      </div>
       <div className="mx-auto flex max-w-6xl items-center gap-4 px-6 py-3">
         <Link
           href={`/${loc}`}
