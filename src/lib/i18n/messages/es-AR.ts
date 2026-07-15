@@ -52,6 +52,24 @@ const esAR = {
     editorialTitle: "Detras de la marca",
     editorialBody:
       "Conocemos a cada persona en la cadena. Por eso podemos contar quien hilaron la tela, quien cosio la prenda y de donde vienen los materiales.",
+    // Dense home (ML-style)
+    promoEyebrow: "Oferta de la semana",
+    promoTitle: "Hasta 25% off en indumentaria seleccionada",
+    promoBody:
+      "Remeras, buzos, camisas y mas. 12 cuotas sin interes con tarjetas bancarias. Envio gratis a partir de $50.000.",
+    promoCta: "Ver ofertas",
+    dealsTitle: "Oferta del dia",
+    dealsSubtitle: "Hasta 40% off. Termina en 24h.",
+    recentTitle: "Inspirado en lo ultimo que viste",
+    recentSubtitle: "Productos que miraron otros compradores como vos.",
+    trendsTitle: "Tendencias",
+    trendsSubtitle: "Lo que se viene esta temporada.",
+    moreFromCategoryTitle: "Relacionado con tus visitas",
+    moreFromCategorySubtitle: "Productos similares a los que viste.",
+    seeAll: "Ver todo",
+  },
+  header: {
+    promoBar: "Envio gratis a partir de $50.000 - 12 cuotas sin interes",
   },
   plp: {
     title: "Productos",

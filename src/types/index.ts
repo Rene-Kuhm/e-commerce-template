@@ -50,6 +50,12 @@ export interface Product {
   /** Localized long description, used on the PDP. */
   longDescription: Record<Locale, string>;
   price: Money;
+  /** Optional list price (before discount). When set, the UI shows the
+   *  crossed-out price alongside `price` to signal a deal. */
+  originalPrice?: Money;
+  /** Discount percent (0-100). Convenience for the UI; computable from
+   *  `price` and `originalPrice` but cached here to avoid recomputing. */
+  discountPercent?: number;
   /** Image URLs. First entry is the hero image. */
   images: string[];
   variants: ProductVariant[];
@@ -59,6 +65,12 @@ export interface Product {
   featured: boolean;
   /** Whether the product is currently in stock for any variant. */
   inStock: boolean;
+  /** Average rating 0-5 with decimal precision. Optional. */
+  rating?: number;
+  /** Number of ratings, used in the UI for "(123)". Optional. */
+  ratingCount?: number;
+  /** Free shipping label. When true, the card shows the FULL-style badge. */
+  freeShipping: boolean;
   createdAt: string;
 }
 

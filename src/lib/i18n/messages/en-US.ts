@@ -52,6 +52,24 @@ const enUS: CatalogStructure = {
     editorialTitle: "Behind the brand",
     editorialBody:
       "We know every person in the chain. That's why we can tell you who spun the fabric, who sewed the garment, and where the materials come from.",
+    // Dense home (ML-style)
+    promoEyebrow: "Deal of the week",
+    promoTitle: "Up to 25% off selected apparel",
+    promoBody:
+      "Tees, hoodies, shirts, and more. 12 interest-free installments with bank cards. Free shipping over $50,000.",
+    promoCta: "See deals",
+    dealsTitle: "Deal of the day",
+    dealsSubtitle: "Up to 40% off. Ends in 24h.",
+    recentTitle: "Inspired by your recent views",
+    recentSubtitle: "Products other shoppers like you have been browsing.",
+    trendsTitle: "Trends",
+    trendsSubtitle: "What's coming this season.",
+    moreFromCategoryTitle: "Related to your visits",
+    moreFromCategorySubtitle: "Similar products to what you have been looking at.",
+    seeAll: "See all",
+  },
+  header: {
+    promoBar: "Free shipping over $50,000 - 12 interest-free installments",
   },
   plp: {
     title: "Products",

@@ -46,6 +46,12 @@ pnpm-debug.log*
 # vercel
 .vercel
 
+# dev / tooling
+.atl/
+screenshot.mjs
+screenshots/
+test-results/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
