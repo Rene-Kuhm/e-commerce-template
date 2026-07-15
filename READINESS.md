@@ -31,7 +31,7 @@
 | SEO (metadata + sitemap/robots) | implemented | Per-locale metadata with `alternates.languages`; OG tags; `metadataBase`. `sitemap.xml` / `robots.txt` are planned. |
 | Lighthouse mobile ≥ 90 | unverified | Not run in this scaffold; gates documented in `AGENTS.md` |
 | WCAG 2.2 AA | unverified | A11y best practices applied (semantic landmarks, aria, focus, reduced-motion, color-scheme). axe-core run is planned. |
-| E2E tests (Playwright) | planned | Browsers not installed in this scaffold; the config and one E2E test are next. |
+| E2E tests (Playwright) | implemented | `pnpm test:e2e` installs Playwright-matched Chromium plus supported host dependencies, builds and starts the production Next.js server on an exclusive port, then passes 4/4 flows: browse, search, product-local cart lines, and demo checkout confirmation. |
 | Real auth (Auth.js) | planned | `lib/auth/server.ts` is a stub; replace with next-auth |
 | Real payments (Stripe + MP) | planned | `lib/payments/stub.ts` is a stub; replace with `@stripe/stripe-js` + `mercadopago` |
 | Real search (Meilisearch / Algolia) | planned | Currently a simple in-memory `includes` match in `data.products.list` |
@@ -51,11 +51,15 @@ Status legend: `implemented | mocked | planned | blocked | unverified`
 
 ## Test coverage
 
-- Adapter / i18n / currency / cart provider / payment stub: **40+ unit tests** covering happy path, edge cases, and the merge-and-remove rules.
+- `pnpm test` (Vitest): **63/63 unit tests** covering adapter, checkout action, checkout view, i18n, currency, cart provider, UI primitives, and payment stub behavior.
+- `pnpm test:e2e` (Playwright Chromium): **4/4 E2E tests** covering product browsing, relevant search results, shared-variant cart identity, and demo checkout confirmation.
 
 ## Build status
 
+- `pnpm install --frozen-lockfile` ✅
+- `pnpm test:all` ✅ — typecheck, lint, 63/63 unit tests, 4/4 E2E tests, production build
 - `pnpm typecheck` ✅
 - `pnpm lint` ✅
-- `pnpm test` (Vitest) ✅ — 40+ tests, all green
+- `pnpm test` (Vitest) ✅ — 63/63 tests
+- `pnpm test:e2e` (Playwright Chromium) ✅ — 4/4 tests against `next build` + `next start`
 - `pnpm build` (Next.js 16.2.10 + Turbopack) ✅ — 30 routes generated

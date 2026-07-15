@@ -14,8 +14,9 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
+    "test:e2e": "playwright install --with-deps chromium && playwright test",
     "test:watch": "vitest",
-    "test:all": "pnpm typecheck && pnpm lint && pnpm test && pnpm build",
+    "test:all": "pnpm typecheck && pnpm lint && pnpm test && pnpm test:e2e && pnpm build",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
@@ -27,6 +28,7 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.2.0",
+    "@playwright/test": "1.61.1",
     "@tailwindcss/postcss": "^4.0.0",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/jest-dom": "^6.6.0",
